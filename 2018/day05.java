@@ -4,26 +4,39 @@ import static java.lang.System.out;
 void main() throws IOException {
     var poly = new BufferedReader(new InputStreamReader(System.in)).readLine();
     var shortest = poly.length();
-    var chars = "abcdefghijklmnopqrstuvwxyz";
-    for (int i = 0; i < chars.length(); i++) {
-        var p = poly.replaceAll(chars.substring(i, i + 1) + "|" + chars.substring(i, i + 1).toUpperCase(), "");
-        shortest = min(shortest, react(p).length());
-    }
-    out.println(react(poly).length() + " " + shortest);
-}
-
-String react(String poly) {
-    var p = poly;
-    while (true) {
-        var red = p;
-        for (int i = 0; i < red.length() - 1; i++) {
-            if (red.charAt(i) != red.charAt(i + 1) && red.substring(i, i + 1).equalsIgnoreCase(red.substring(i + 1, i + 2))) {
-                red = red.substring(0, i) + red.substring(i + 2);
-                i--;
+    for (int i = 0; i < 26; i++) {
+        var r = new char[poly.length()];
+        var rl = 0;
+        for (int j = 0; j < poly.length(); j++) {
+            var c = poly.charAt(j);
+            if (c != (char)('a' + i) && c != (char)('A' + i)) {
+                r[rl++] = c;
             }
         }
-        if (red.length() == p.length()) break;
-        p = red;
+        shortest = min(shortest, reactLen(new String(r, 0, rl)));
     }
-    return p;
+    out.println(reactLen(poly) + " " + shortest);
+}
+
+int reactLen(String poly) {
+    var p = poly.toCharArray();
+    var pl = p.length;
+    var red = new char[p.length];
+    var redl = 0;
+    while (true) {
+        redl = 0;
+        int i = 0;
+        for (;i < pl - 1; i++) {
+            if (p[i] != p[i + 1] && (p[i] - 'a' == p[i + 1] - 'A' || p[i] - 'A' == p[i + 1] - 'a')) {
+                i++;
+            } else {
+                red[redl++] = p[i];
+            }
+        }
+        if (i < pl) { red[redl++] = p[i]; }
+        if (redl == pl) break;
+        var tmp = red; red = p; p = tmp;
+        pl = redl;
+    }
+    return pl;
 }
