@@ -1,9 +1,9 @@
 package main
 
 import "bufio"
+import "sort"
 import "fmt"
 import "os"
-import "slices"
 import "strconv"
 
 func main() {
@@ -13,28 +13,9 @@ func main() {
 		var n, _ = strconv.ParseInt(scanner.Text(), 10, 32)
 		ns[int(n)]++
 	}
-	var cmn = make([]int, 0)
-	for i := 0; i < 3; i++ {
-		var m, nn = 0, 0
-		for n, c := range ns {
-			if c > m && !slices.Contains(cmn, n) {
-				nn = n
-				m = c
-			}
-		}
-		cmn = append(cmn, nn)
-	}
-	fmt.Print(cmn[0] * cmn[1] * cmn[2])
-	cmn = make([]int, 0)
-	for i := 0; i < 3; i++ {
-		var m, nn = 10000000, 0
-		for n, c := range ns {
-			if c < m && !slices.Contains(cmn, n) {
-				nn = n
-				m = c
-			}
-		}
-		cmn = append(cmn, nn)
-	}
-	fmt.Println("", cmn[0] * cmn[1] * cmn[2])
+	type pair struct { n, c int }
+	var ans = make([]pair, 0, len(ns))
+	for n, c := range ns { ans = append(ans, pair{n, c}) }
+	sort.Slice(ans, func(i int, j int) bool { return ans[i].c <= ans[j].c })
+	fmt.Println(ans[len(ans) - 1].n * ans[len(ans) - 2].n * ans[len(ans) - 3].n, ans[0].n * ans[1].n * ans[2].n)
 }
