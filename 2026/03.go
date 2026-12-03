@@ -30,8 +30,9 @@ func main() {
 			if tr[p1] && tr[p2] {
 				var idx = []int{i, j, slices.Index(atr, p1), slices.Index(atr, p2)}
 				slices.Sort(idx)
-				if dx == 0 || dy == 0 {  sq[isquare{idx[0], idx[1], idx[2], idx[3]}] = true }
-				rs[isquare{idx[0], idx[1], idx[2], idx[3]}] = true
+				var s = isquare{idx[0], idx[1], idx[2], idx[3]}
+				if dx == 0 || dy == 0 {  sq[s] = true }
+				rs[s] = true
 			}
 		}
 	}
