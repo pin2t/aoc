@@ -12,8 +12,8 @@ var reBtn = regexp.MustCompile("\\[([^\\[\\]]+)\\]")
 var btns = make([]string, 0)
 var ns = make(map[int]bool)
 
-func push(v int, limit int, vlim int) {
-	if limit == 0 { return }
+func push(v int, plim int, vlim int) {
+	if plim == 0 { return }
 	for _, b := range btns {
 		var nv int
 		switch b[1] {
@@ -35,7 +35,7 @@ func push(v int, limit int, vlim int) {
 		}
 		if vlim == math.MaxInt32 || (nv < vlim && !ns[nv]) {
 			ns[nv] = true
-			push(nv, limit - 1, vlim)
+			push(nv, plim - 1, vlim)
 		}
 	}
 }
