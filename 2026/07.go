@@ -11,21 +11,17 @@ import "strings"
 func main() {
 	var sc = bufio.NewScanner(os.Stdin)
 	var rules = make(map[string]string)
-	var rels = make([]relation, 0)
+	var rels = make([]rel, 0)
 	for sc.Scan() {
 		var s = strings.Split(sc.Text(), " is ")
 		rules[s[0]] = s[1]
-		var r relation
+		var r rel
 		if m := reAt.FindStringSubmatch(sc.Text()); m != nil {
-			var x, _ = strconv.ParseInt(m[2], 10, 64)
-			var y, _ = strconv.ParseInt(m[3], 10, 64)
-			r = relation{"at", []string{m[1]}, [2]int64{x, y}}
+			r = rel{"at", []string{m[1]}, [2]int{toint(m[2]), toint(m[3])}}
 		} else if m := reOffset.FindStringSubmatch(sc.Text()); m != nil {
-			var dx, _ = strconv.ParseInt(m[2], 10, 64)
-			var dy, _ = strconv.ParseInt(m[3], 10, 64)
-			r = relation{"offset", []string{m[1], m[4]}, [2]int64{dx, dy}}
+			r = rel{"offset", []string{m[1], m[4]}, [2]int{toint(m[2]), toint(m[3])}}
 		} else if m := reBetween.FindStringSubmatch(sc.Text()); m != nil {
-			r = relation{"between", []string{m[1], m[2], m[3]}, [2]int64{}}
+			r = rel{"between", []string{m[1], m[2], m[3]}, [2]int{}}
 		}
 		rels = append(rels, r)
 	}
@@ -68,10 +64,10 @@ func toint(s string) int {
 	return int(i)
 }
 
-type relation struct {
+type rel struct {
 	kind  string
 	names []string
-	d     [2]int64
+	d     [2]int
 }
 
 type row struct {
@@ -83,7 +79,7 @@ var	reAt      = regexp.MustCompile(`^(\w+) is at (-?\d+),(-?\d+)$`)
 var	reOffset  = regexp.MustCompile(`^(\w+) is ([+-]\d+),([+-]\d+) from (\w+)$`)
 var	reBetween = regexp.MustCompile(`^(\w+) is between (\w+) and (\w+)$`)
 
-func build(rels []relation, idx map[string]int, c int) []row {
+func build(rels []rel, idx map[string]int, c int) []row {
 	var rows = make([]row, 0, len(rels))
 	for _, r := range rels {
 		var coef = map[int]*big.Rat{}
@@ -97,11 +93,11 @@ func build(rels []relation, idx map[string]int, c int) []row {
 		switch r.kind {
 		case "at":
 			add(r.names[0], 1)
-			rhs.SetInt64(r.d[c])
+			rhs.SetInt64(int64(r.d[c]))
 		case "offset":
 			add(r.names[0], 1)
 			add(r.names[1], -1)
-			rhs.SetInt64(r.d[c])
+			rhs.SetInt64(int64(r.d[c]))
 		case "between":
 			add(r.names[0], 2)
 			add(r.names[1], -1)
