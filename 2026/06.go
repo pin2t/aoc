@@ -23,7 +23,7 @@ func main() {
 	}
 	var cc = make(map[int][]int)
 	for l, n := range conns { cc[l] = n }
-	for len(cc) > 9 {
+	for len(cc) > 1 {
 		var peel = make(map[int][]int)
 		for n, c := range cc {
 			if len(c) < 4 { continue }
@@ -39,9 +39,7 @@ func main() {
 		}
 		cc = peel
 	}
-	for n, c := range cc {
-		if len(c) == 4 { fmt.Print(n) }
-	}
+	for n, _ := range cc { fmt.Print(n) }
 	var grid = toGrid(conns)
 	var poss = map[int]pos{}
 	for y, row := range grid {
