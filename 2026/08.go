@@ -21,6 +21,7 @@ func main() {
 	for i := 1;len(p) < int(s + l); i++ {
 		p = p + reverse(p[i-1:i+i-1])
 	}
+	fmt.Print(p[s-1:s+l-1])
 	var b strings.Builder
 	for i := int64(0); i < l; i++ {
 		var l0 = int64(len(seed))
@@ -34,7 +35,7 @@ func main() {
 		}
 		b.WriteByte(seed[pp-1])
 	}
-	fmt.Println(p[s-1:s+l-1], b.String())
+	fmt.Println("", b.String())
 }
 
 func reverse(s string) string {
