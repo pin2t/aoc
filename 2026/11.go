@@ -29,7 +29,7 @@ func main() {
 		switch i.op {
 		case '<': if id < i.y { id = nid }
 		case '>': if id > i.y { id = nid }
-		case 0: id = nid
+		default: id = nid
 		}
 	}
 	fmt.Print(id)
